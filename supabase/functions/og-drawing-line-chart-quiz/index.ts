@@ -11,12 +11,18 @@ import {
 } from "../_shared/og.ts";
 
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
-const SUPABASE_ANON_KEY = Deno.env.get("SUPABASE_ANON_KEY")!;
+// SUPABASE_PUBLISHABLE_KEYS is a JSON object keyed by key name. The legacy
+// anon key stops working once legacy API keys are disabled.
+function publishableKey(): string {
+  const keys = JSON.parse(Deno.env.get("SUPABASE_PUBLISHABLE_KEYS") ?? "{}");
+  return keys.default ?? Object.values(keys)[0] ??
+    Deno.env.get("SUPABASE_ANON_KEY")!;
+}
 const DEPLOY_ORIGIN = "https://drawing-line-chart.dataviz.jp";
 const DEFAULT_OG_IMAGE =
   "https://interactive-chart-builder.dataviz.jp/images/og-default.png";
 
-const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+const supabase = createClient(SUPABASE_URL, publishableKey());
 
 async function resolveOgImageUrl(id: string) {
   const encodedId = encodeURIComponent(id);
