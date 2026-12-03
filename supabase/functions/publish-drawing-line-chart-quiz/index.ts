@@ -6,12 +6,18 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
-const SUPABASE_SERVICE_ROLE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
+// SUPABASE_SECRET_KEYS is a JSON object keyed by key name. The legacy
+// service_role key stops working once legacy API keys are disabled.
+function secretKey(): string {
+  const keys = JSON.parse(Deno.env.get("SUPABASE_SECRET_KEYS") ?? "{}");
+  return keys.default ?? Object.values(keys)[0] ??
+    Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
+}
 const DATAVIZ_API_URL = Deno.env.get("DATAVIZ_API_URL") ||
   "https://api.dataviz.jp";
 const QUIZ_TABLE = "quiz_quizzes";
 
-const supabase = createClient(SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, {
+const supabase = createClient(SUPABASE_URL, secretKey(), {
   auth: { persistSession: false },
 });
 
