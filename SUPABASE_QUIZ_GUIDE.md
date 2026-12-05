@@ -139,7 +139,7 @@ const quizSupabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KE
 
 「公開」は保存済みプロジェクトを `publish-drawing-line-chart-quiz` Edge Function に渡し、`quiz_quizzes` を `source_project_id` 単位で upsert する。クライアントから `quiz_quizzes` へ直接 INSERT しない。
 
-実装は `index.html` の `publishQuizFromProject()` と `supabase/functions/publish-drawing-line-chart-quiz/index.ts` を正とする。`created_by` は Edge Function が JWT の `sub` から入れる。
+実装は `index.html` の `publishQuizFromProject()` と、`_app_core/supabase/functions/publish-drawing-line-chart-quiz/spec.ts` を正とする。関数は `_app_core` からデプロイする（`_app_core/supabase/README.md`）。`created_by` は Edge Function が JWT の `sub` から入れる。
 
 ## Step 5: クイズ回答（quiz.html）
 

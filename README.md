@@ -31,12 +31,14 @@ drawing-line-chart/
 ├── safe-dom.js
 ├── d3.sketchy.js
 ├── data/               # ヘッダーカタログ用 CSV
-└── supabase/           # クイズ公開・OGP の Edge Functions と migration
+└── supabase/           # OGP の Edge Functions と migration（クイズ公開の関数は _app_core にある）
 ```
 
 描画コアは 3 ページで共有する。ページ固有なのはフォーム、文言、Supabase 入出力だけ。道具箱でクイズを出題できるのはこのツールだけなので、共有モジュールはツール内に置き、チャートシェアの標準（`*_shares`）には寄せない。
 
 クイズ公開のテーブル・RLS・Edge Function は [SUPABASE_QUIZ_GUIDE.md](SUPABASE_QUIZ_GUIDE.md) を正とする。プロジェクト横断の正本は `_app_core/_documents/機能_共有/SUPABASE_QUIZ_GUIDE.md`。
+
+クイズ公開の関数（`publish-drawing-line-chart-quiz`）のソースは `_app_core/supabase/functions/` にあり、`_app_core` からデプロイする（`_app_core/supabase/README.md`）。このリポジトリからデプロイするのは OG 関数（`og-share`、`og-drawing-line-chart-quiz`）だけ。
 
 ## 保存形式
 
