@@ -17,6 +17,8 @@
 <script src="https://app.dataviz.jp/lib/dataviz-auth-client.js"></script>
 <!-- ツールヘッダー（保存/読込UI） -->
 <script src="https://id.data-viz-lectures.com/lib/dataviz-tool-header.js" defer></script>
+<!-- クイズ公開の関数を呼ぶ共通クライアント（window.DVZSharePublish） -->
+<script src="https://id.data-viz-lectures.com/lib/dvz-share-publish.v1.js" defer></script>
 <!-- D3.js -->
 <script src="https://cdn.jsdelivr.net/npm/d3@7"></script>
 <script src="d3.sketchy.js"></script>
@@ -429,7 +431,7 @@
 import { ChartInstance } from "./ydi-chart.js";
 import { generateThumbnailDataUri, renderQuizOgPng } from "./ydi-export.js";
 import {
-  SUPABASE_URL, TOOL_NAME_JA, createQuizClient, quizPageUrl, quizOgPath, uploadOgPng,
+  TOOL_NAME_JA, createQuizClient, quizPageUrl, quizOgPath, uploadOgPng,
 } from "./ydi-config.js";
 import {
   loadDateParser, isTimeSeriesCol, isNumericCol, detectXFormat, formatXValue, rowsToSeries, validateSeries,
@@ -587,38 +589,23 @@ function buildQuizIframeEmbedCode(quizId, rawTitle) {
   return `<iframe title="${title}" src="${src}" frameborder="0" scrolling="auto" allow="fullscreen; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" loading="lazy" allowfullscreen="true" style="display:block;width:100%;max-width:100%;min-height:600px;border:0;margin:0 auto;padding:0;"></iframe>`;
 }
 
-function getApiErrorMessage(payload, fallback) {
-  if (typeof payload?.error === "string") return payload.error;
-  if (typeof payload?.error?.message === "string") return payload.error.message;
-  if (typeof payload?.message === "string") return payload.message;
-  return fallback;
-}
-
-// 保存済みプロジェクトを Edge Function に渡し、quiz_quizzes を source_project_id 単位で upsert する
+// 保存済みプロジェクトを Edge Function に渡し、quiz_quizzes を source_project_id 単位で upsert する。
+// 関数への送信、30 秒の上限、エラーコードごとの文言は共通クライアント（window.DVZSharePublish）が持つ。
+// <head> で defer 読み込みしているので、シェアを押せる時点では実行済み。このリポジトリにコピーは置かない。
 async function publishQuizFromProject({ projectId, fallbackTitle }) {
-  if (!projectId) {
-    throw new Error("シェアする前にプロジェクトを保存してください");
+  const client = window.DVZSharePublish;
+  if (!client || typeof client.publish !== "function") {
+    const error = new Error("シェアの機能を読み込めませんでした。通信環境を確認し、ページを読み込み直してから、もう一度シェアしてください。");
+    error.code = "share_lib_unavailable";
+    throw error;
   }
-
-  const accessToken = await getAccessToken();
-  if (!accessToken) {
-    throw new Error("Login required");
-  }
-
-  const response = await fetch(`${SUPABASE_URL}/functions/v1/publish-drawing-line-chart-quiz`, {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-      "X-Dataviz-Authorization": `Bearer ${accessToken}`,
-    },
-    body: JSON.stringify({ projectId, fallbackTitle: fallbackTitle || null }),
+  return client.publish({
+    functionName: "publish-drawing-line-chart-quiz",
+    projectId,
+    fallbackTitle,
+    // この画面は日本語だけ
+    lang: "ja",
   });
-
-  const payload = await response.json().catch(() => null);
-  if (!response.ok) {
-    throw new Error(getApiErrorMessage(payload, `Share publish failed (${response.status})`));
-  }
-  return payload || {};
 }
 
 async function publishQuizShare({ projectId, title }) {

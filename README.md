@@ -38,6 +38,8 @@ drawing-line-chart/
 
 クイズ公開のテーブル・RLS・Edge Function は [SUPABASE_QUIZ_GUIDE.md](SUPABASE_QUIZ_GUIDE.md) を正とする。プロジェクト横断の正本は `_app_core/_documents/機能_共有/SUPABASE_QUIZ_GUIDE.md`。
 
+クイズの公開（`index.html` の `publishQuizFromProject`）は、外部の共通クライアント `DVZSharePublish`（`https://id.data-viz-lectures.com/lib/dvz-share-publish.v1.js`、ソースは `dataviz-app/public/lib/`）を呼ぶ。関数への `fetch`、30 秒の上限、エラーコードごとの文言は共通クライアントが持つ。このリポジトリにコピーは置かない。`index.html` だけが `defer` で読み込み、読み込めなかったときは公開を送らずに、読み込み直しを促す文言を出す。
+
 クイズ公開の関数（`publish-drawing-line-chart-quiz`）のソースは `_app_core/supabase/functions/` にあり、`_app_core` からデプロイする（`_app_core/supabase/README.md`）。このリポジトリからデプロイするのは OG 関数（`og-share`、`og-drawing-line-chart-quiz`）だけ。
 
 ## 保存形式
