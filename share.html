@@ -162,10 +162,7 @@ async function init() {
   const cancelTimeout = startLoadTimeout(t('timeout'));
   try {
     const { data: response, error } = await quizSupabase
-      .from("quiz_responses")
-      .select("*, quiz_quizzes(*)")
-      .eq("id", responseId)
-      .single();
+      .rpc("get_public_quiz_response", { p_id: responseId });
     cancelTimeout();
 
     if (error || !response || !response.quiz_quizzes) {

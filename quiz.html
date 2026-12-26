@@ -149,19 +149,20 @@ function appendShareArea(afterEl, shareUrl, getSvg, title) {
 }
 
 async function saveResponse(quizId, { exportData, totalError, avgRatio, label }) {
-  const { data, error } = await quizSupabase
+  // 回答テーブルは公開キーでは読めないので、id はここで決めて書き込む
+  const id = crypto.randomUUID();
+  const { error } = await quizSupabase
     .from("quiz_responses")
     .insert({
+      id,
       quiz_id: quizId,
       prediction_data: exportData,
       score_label: label,
       total_error: totalError,
       avg_ratio: avgRatio,
-    })
-    .select("id")
-    .single();
+    });
   if (error) throw error;
-  return data.id;
+  return id;
 }
 
 // --------------- 初期化 ---------------
@@ -176,10 +177,7 @@ async function init() {
   const cancelTimeout = startLoadTimeout(t('timeout'));
   try {
     const { data: quiz, error } = await quizSupabase
-      .from("quiz_quizzes")
-      .select("*")
-      .eq("id", quizId)
-      .single();
+      .rpc("get_public_share", { p_table: "quiz_quizzes", p_id: quizId });
     cancelTimeout();
 
     if (error || !quiz) {
