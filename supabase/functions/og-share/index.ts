@@ -47,13 +47,9 @@ Deno.serve(async (req) => {
 
   // SNSクローラーにはOGPメタタグを返す
   const { data: response } = await supabase
-    .from("quiz_responses")
-    .select("score_label, quiz_quizzes(title)")
-    .eq("id", id)
-    .single();
+    .rpc("get_public_quiz_response", { p_id: id });
 
-  const quizRelation = response?.quiz_quizzes;
-  const quiz = Array.isArray(quizRelation) ? quizRelation[0] : quizRelation;
+  const quiz = response?.quiz_quizzes;
   const title = escapeToAsciiHtml(
     quiz?.title ||
       "\u63cf\u3044\u3066\u7b54\u3048\u308b\u6298\u308c\u7dda\u30b0\u30e9\u30d5",

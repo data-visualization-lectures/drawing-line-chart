@@ -61,10 +61,7 @@ Deno.serve(async (req) => {
   }
 
   const { data: quiz } = await supabase
-    .from("quiz_quizzes")
-    .select("title")
-    .eq("id", id)
-    .single();
+    .rpc("get_public_share", { p_table: "quiz_quizzes", p_id: id });
 
   const ogTitle = escapeToAsciiHtml(
     quiz?.title ||
