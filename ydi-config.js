@@ -19,24 +19,10 @@ export function resultPageUrl(responseId) {
   return `${DEPLOY_ORIGIN}/share.html?id=${encodeURIComponent(responseId)}`;
 }
 
-// Storage paths are read by the OG Edge Functions; keep them in sync.
-//   og-drawing-line-chart-quiz → quiz/<quizId>.png
-//   og-share                   → <responseId>.png
-export const quizOgPath = (quizId) => `quiz/${quizId}.png`;
+// Result images saved in the past. The pages no longer create new ones.
+// og-share reads the same path; keep them in sync.
 export const resultOgPath = (responseId) => `${responseId}.png`;
 
 export function ogPublicUrl(path) {
   return `${SUPABASE_URL}/storage/v1/object/public/${OG_BUCKET}/${path}`;
-}
-
-export async function uploadOgPng(client, path, pngBlob) {
-  if (!pngBlob) return null;
-  const { error } = await client.storage
-    .from(OG_BUCKET)
-    .upload(path, pngBlob, { contentType: "image/png", upsert: true });
-  if (error) {
-    console.warn("OG image upload failed:", error.message);
-    return null;
-  }
-  return ogPublicUrl(path);
 }

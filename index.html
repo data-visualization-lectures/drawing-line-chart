@@ -429,9 +429,9 @@
 
 <script type="module">
 import { ChartInstance } from "./ydi-chart.js";
-import { generateThumbnailDataUri, renderQuizOgPng } from "./ydi-export.js";
+import { generateThumbnailDataUri } from "./ydi-export.js";
 import {
-  TOOL_NAME_JA, createQuizClient, quizPageUrl, quizOgPath, uploadOgPng,
+  TOOL_NAME_JA, quizPageUrl,
 } from "./ydi-config.js";
 import {
   loadDateParser, isTimeSeriesCol, isNumericCol, detectXFormat, formatXValue, rowsToSeries, validateSeries,
@@ -446,7 +446,6 @@ const APP_NAME = "drawing-line-chart";
 const NO_DATA_MESSAGE = "データをアップロードして設定を完了してください";
 
 const { appendSanitizedHtml, createSingleColumnTable, populateSelect } = window.dvzDom;
-const quizSupabase = createQuizClient();
 const dateParserReady = loadDateParser();
 
 // --------------- 状態 ---------------
@@ -626,17 +625,6 @@ async function publishQuizShare({ projectId, title }) {
   };
 }
 
-// OG画像（失敗してもシェアは成功のまま）
-async function publishQuizOgImage({ shareId, title }) {
-  try {
-    const pngBlob = await renderQuizOgPng(previewSvg(), title || getCurrentQuizShareTitle());
-    return !!(await uploadOgPng(quizSupabase, quizOgPath(shareId), pngBlob));
-  } catch (error) {
-    console.warn("Quiz OGP publish failed:", error);
-    return false;
-  }
-}
-
 async function setupToolHeader() {
   const toolHeader = await waitForToolHeaderReady();
   if (!toolHeader) return;
@@ -681,7 +669,6 @@ async function setupToolHeader() {
     getSavePayload: () => buildEditorSavePayload(),
     getShareTitle: () => getCurrentQuizShareTitle(),
     publishShare: (args) => publishQuizShare(args),
-    afterPublish: (args) => publishQuizOgImage(args),
   });
 
   toolHeader.setSampleConfig({
