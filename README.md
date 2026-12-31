@@ -23,8 +23,8 @@ drawing-line-chart/
 ├── share.html          # 結果
 ├── ydi-chart.js        # ChartInstance（interactive / static）
 ├── ydi-chart.css       # チャート共通スタイル
-├── ydi-export.js       # PNG / サムネ / OG 画像 / フォント埋め込み
-├── ydi-config.js       # Supabase 定数、公開 URL、OG 画像の Storage パス
+├── ydi-export.js       # PNG / サムネ / フォント埋め込み
+├── ydi-config.js       # Supabase 定数、公開 URL、保存済み OG 画像の URL
 ├── ydi-data.js         # CSV 列判定・系列変換・年月表記（作成画面）
 ├── ydi-public.js       # 回答・結果ページ共通（i18n、embed、読込/エラー表示）
 ├── ydi-page.css        # ページ共通の body と、回答・結果ページの外枠

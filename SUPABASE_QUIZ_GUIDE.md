@@ -18,7 +18,6 @@
 │  quiz.html（回答画面）                                        │
 │  chart_config を読込 → ユーザーが線を描く → [答え合わせ]       │
 │  → quiz_responses に prediction_data 保存                    │
-│  → OG画像を生成し Storage にアップロード                      │
 │  → シェアURL を生成                                           │
 └──────────────┬──────────────────────┬────────────────────────┘
                │                      │
@@ -109,13 +108,7 @@ Supabase ダッシュボード > Storage > New bucket:
 
 ### Storage Policies
 
-以下の3つのポリシーを `quiz-og-images` バケットに設定:
-
-| 操作 | Target Role | 用途 |
-|------|-------------|------|
-| SELECT | anon | 画像の公開読み取り |
-| INSERT | anon | 回答時に画像をアップロード |
-| UPDATE | anon | upsert 時の上書き |
+ポリシーは設定しない。公開バケットなので、保存済みの画像は公開 URL で開ける。匿名の書き込みは 2026-12-27 に止めた（`_app_core/_supabase/migrations/20261228_public_share_access_close.sql`）。
 
 ## Step 3: Supabase クライアント初期化
 
@@ -187,32 +180,9 @@ const shareUrl = `${location.origin}/share.html?id=${response.id}`;
 - **URLコピー**: `shareUrl` を使用
 - **OGP対応URL**: 既存URL互換のため `{SUPABASE_URL}/functions/v1/og-share?id={response_id}` は残す。将来的な削除方針は `../shared/SHARE_OGP_LEGACY.md` を参照。
 
-## Step 6: OG画像の生成・アップロード
+## Step 6: OG画像（新しい画像は作らない）
 
-回答保存後、バックグラウンドでOG画像（1200x630 PNG）を生成・アップロードする。
-
-```javascript
-// SVG → Canvas → PNG Blob
-async function generateOgImage(svgEl, title, scoreLabel) {
-  const clone = svgEl.cloneNode(true);
-  // clip-pathを除去（答え合わせ後の状態を描画）
-  clone.querySelectorAll("[clip-path]").forEach(el => el.removeAttribute("clip-path"));
-  // 不要要素を除去
-  clone.querySelectorAll(".ydi-flash-rect, .ydi-drag-rect, .ydi-draw-prompt").forEach(el => el.remove());
-  // ... SVG → Canvas → PNG 変換 ...
-}
-
-// Supabase Storage にアップロード
-async function uploadOgImage(responseId, pngBlob) {
-  const { error } = await quizSupabase.storage
-    .from("quiz-og-images")
-    .upload(`${responseId}.png`, pngBlob, {
-      contentType: "image/png",
-      upsert: true,
-    });
-  return `${SUPABASE_URL}/storage/v1/object/public/quiz-og-images/${responseId}.png`;
-}
-```
+シェアする URL は `quiz.html` / `share.html` を直接指すので、画面から OG 画像を生成・アップロードする処理は置かない。バケットに残る画像は過去に作ったもので、既存の OG URL（Step 7）だけが読む。
 
 ## Step 7: OGP用 Edge Function（og-share）
 
@@ -304,7 +274,7 @@ chart.renderPrediction(response.prediction_data);
 | 結果表示 | `/share.html?id={response_id}` | quiz_responses.id |
 | OGP提供（結果） | `{SUPABASE_URL}/functions/v1/og-share?id={response_id}` | quiz_responses.id |
 | OGP提供（クイズ） | `{SUPABASE_URL}/functions/v1/og-drawing-line-chart-quiz?id={quiz_id}` | quiz_quizzes.id |
-| OG画像 | `{SUPABASE_URL}/storage/v1/object/public/quiz-og-images/{response_id}.png` | quiz_responses.id |
+| OG画像 | `{SUPABASE_URL}/storage/v1/object/public/quiz-og-images/{response_id}.png`（過去に作った画像だけ） | quiz_responses.id |
 
 ## 実装時の注意点
 

@@ -43,8 +43,8 @@
 
 <script type="module">
 import { ChartInstance } from "./ydi-chart.js";
-import { downloadChartPng, renderResultOgPng } from "./ydi-export.js";
-import { createQuizClient, resultPageUrl, resultOgPath, uploadOgPng } from "./ydi-config.js";
+import { downloadChartPng } from "./ydi-export.js";
+import { createQuizClient, resultPageUrl } from "./ydi-config.js";
 import {
   createI18n, setupEmbedMode, fillSiteLinks, showLoading, hideLoading, showPageError, startLoadTimeout,
 } from "./ydi-public.js";
@@ -222,14 +222,6 @@ async function init() {
         const responseId = await saveResponse(quizId, e.detail);
         const getSvg = () => containerEl.querySelector("svg");
         appendShareArea(containerEl.querySelector(".ydi-after-reveal"), resultPageUrl(responseId), getSvg, quiz.title);
-
-        // OG画像（失敗しても結果ページは有効）
-        try {
-          const pngBlob = await renderResultOgPng(getSvg(), quiz.title, e.detail.label);
-          await uploadOgPng(quizSupabase, resultOgPath(responseId), pngBlob);
-        } catch (ogErr) {
-          console.warn("OG image generation/upload failed:", ogErr);
-        }
       } catch (saveErr) {
         console.error("Response save failed:", saveErr);
       }
